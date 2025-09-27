@@ -1,0 +1,42 @@
+import tkinter as tk
+from tkinter import messagebox
+import database
+
+class BookingPage(tk.Frame):
+    def __init__(self, parent, controller):
+        super().__init__(parent)
+        self.controller = controller
+
+        tk.Label(self, text="Book a Flight", font=("Arial", 16)).pack(pady=10)
+        form = tk.Frame(self)
+        form.pack(pady=10)
+
+        labels = ["Name", "Flight Number", "Departure", "Destination", "Date (YYYY-MM-DD)", "Seat Number"]
+        self.entries = {}
+        for i, label in enumerate(labels):
+            tk.Label(form, text=label).grid(row=i, column=0, sticky="e", padx=5, pady=5)
+            e = tk.Entry(form, width=40)
+            e.grid(row=i, column=1, padx=5, pady=5)
+            self.entries[label] = e
+
+        btn_frame = tk.Frame(self)
+        btn_frame.pack(pady=10)
+        tk.Button(btn_frame, text="Submit", command=self.submit).pack(side="left", padx=5)
+        tk.Button(btn_frame, text="Back", command=lambda: controller.show_frame("HomePage")).pack(side="left", padx=5)
+
+    def submit(self):
+        name = self.entries["Name"].get().strip()
+        flight_number = self.entries["Flight Number"].get().strip()
+        departure = self.entries["Departure"].get().strip()
+        destination = self.entries["Destination"].get().strip()
+        date = self.entries["Date (YYYY-MM-DD)"].get().strip()
+        seat_number = self.entries["Seat Number"].get().strip()
+
+        if not name:
+            messagebox.showerror("Validation", "Name is required.")
+            return
+
+        database.insert_reservation(name, flight_number, departure, destination, date, seat_number)
+        messagebox.showinfo("Saved", "Reservation created successfully.")
+        for e in self.entries.values():
+            e.delete(0, "end")
